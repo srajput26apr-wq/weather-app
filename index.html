@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SKYCRED · Weather</title>
+  <meta name="description" content="Check the sky’s credit score before you step out. Current weather for any city, wrapped in a premium card with a plain-language mood verdict.">
+  <meta name="theme-color" content="#060509">
+  <meta property="og:title" content="SKYCRED · Weather">
+  <meta property="og:description" content="Check the sky’s credit score before you step out.">
+  <meta property="og:type" content="website">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="preload" href="assets/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <div class="ambient ambient--violet" aria-hidden="true"></div>
+  <div class="ambient ambient--gold" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <a class="brand" href="./" aria-label="SKYCRED home">
+      <span class="brand-mark" aria-hidden="true">☁️</span>
+      <span class="brand-name">SKY<span class="brand-gold">CRED</span></span>
+    </a>
+    <span class="live-badge"><span class="live-dot" aria-hidden="true"></span>LIVE WEATHER</span>
+  </header>
+
+  <main id="main">
+    <section class="hero" aria-labelledby="hero-title">
+      <h1 id="hero-title">Check the sky’s <span class="gradient-text">credit score</span> before you step out.</h1>
+    </section>
+
+    <section class="search-area" aria-label="Weather search">
+      <form class="search-form" id="search-form" role="search" aria-label="City weather search" novalidate>
+        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="6.5"></circle>
+          <path d="m16 16 4.2 4.2"></path>
+        </svg>
+        <label class="sr-only" for="city-input">Search for a city</label>
+        <input id="city-input" name="city" type="text" placeholder="Enter a city name..." autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="search">
+        <button class="search-btn" id="search-btn" type="submit">
+          <span>Search</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 12h14"></path>
+            <path d="m13 6 6 6-6 6"></path>
+          </svg>
+        </button>
+      </form>
+
+      <div class="chips" id="city-chips" role="group" aria-label="Popular cities"></div>
+    </section>
+
+    <section class="result-area" aria-label="Weather result">
+      <div class="status" id="status" role="status" aria-live="polite" hidden>
+        <span class="spinner" aria-hidden="true"></span>
+        <span id="status-text"></span>
+      </div>
+
+      <article class="weather-card" id="weather-card" aria-labelledby="card-city" hidden>
+        <div class="card-orbit" aria-hidden="true"></div>
+
+        <div class="card-top">
+          <div class="card-brand">
+            <svg class="card-chip" viewBox="0 0 40 30" aria-hidden="true">
+              <defs>
+                <linearGradient id="chip-gold" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="#fbe8b5"></stop>
+                  <stop offset="0.44" stop-color="#dca952"></stop>
+                  <stop offset="0.7" stop-color="#f3d38c"></stop>
+                  <stop offset="1" stop-color="#ad752c"></stop>
+                </linearGradient>
+              </defs>
+              <rect x="1" y="1" width="38" height="28" rx="7" fill="url(#chip-gold)" stroke="rgba(255,255,255,0.4)" stroke-width="1"></rect>
+              <path d="M1 10h12M1 20h12M27 10h12M27 20h12M13 1v28M27 1v28" fill="none" stroke="rgba(60,32,4,0.5)" stroke-width="1.1"></path>
+              <rect x="13" y="8" width="14" height="14" rx="3.5" fill="none" stroke="rgba(60,32,4,0.46)" stroke-width="1.2"></rect>
+              <path d="M20 8v14" fill="none" stroke="rgba(60,32,4,0.36)" stroke-width="1"></path>
+            </svg>
+            <span class="card-brand-text">
+              <span>SKY<span class="brand-gold">CRED</span></span>
+              <span class="card-brand-sep">/</span>
+              <span class="card-tier">WEATHER CARD</span>
+            </span>
+          </div>
+          <div class="card-contactless" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+              <path d="M8.5 7.5a7 7 0 0 1 0 9"></path>
+              <path d="M12 5a11 11 0 0 1 0 14"></path>
+              <path d="M15.5 2.5a15 15 0 0 1 0 19"></path>
+            </svg>
+          </div>
+        </div>
+
+        <div class="card-main">
+          <div class="card-location">
+            <p class="card-kicker">Current conditions</p>
+            <h2 class="card-city" id="card-city"></h2>
+            <p class="card-region" id="card-region"></p>
+            <p class="card-time" id="card-time"></p>
+          </div>
+
+          <div class="card-weather">
+            <div class="card-temp-row">
+              <div class="condition-icon-wrap">
+                <img class="condition-icon" id="condition-icon" alt="" width="56" height="56" decoding="async">
+              </div>
+              <div class="card-temp"><span id="temp-value"></span><span class="card-temp-unit">°C</span></div>
+            </div>
+            <p class="card-condition" id="condition-text"></p>
+            <p class="card-feels" id="feels-like"></p>
+          </div>
+        </div>
+
+        <div class="mood-pill" id="mood-pill">
+          <span class="mood-emoji" id="mood-emoji" aria-hidden="true"></span>
+          <span class="mood-copy">
+            <span class="mood-label" id="mood-label"></span>
+            <span class="mood-divider" aria-hidden="true">·</span>
+            <span class="mood-advice" id="mood-advice"></span>
+          </span>
+        </div>
+
+        <dl class="card-stats">
+          <div class="stat">
+            <dt>Humidity</dt>
+            <dd><span id="humidity-value"></span><span class="stat-unit">%</span></dd>
+          </div>
+          <div class="stat">
+            <dt>Wind</dt>
+            <dd><span id="wind-value"></span><span class="stat-unit">kph</span></dd>
+          </div>
+          <div class="stat">
+            <dt>UV Index</dt>
+            <dd><span id="uv-value"></span></dd>
+          </div>
+        </dl>
+      </article>
+
+      <section class="json-section" id="json-section" aria-labelledby="json-title" hidden>
+        <div class="json-header">
+          <div>
+            <h2 class="json-heading" id="json-title">Developer payload</h2>
+            <p class="json-sub">The live WeatherAPI.com response, ready to inspect or copy.</p>
+          </div>
+          <span class="json-endpoint"><span class="method">GET</span> current.json</span>
+        </div>
+
+        <div class="json-shell">
+          <div class="json-tabs" role="tablist" aria-label="JSON format">
+            <button class="json-tab" id="tab-formatted" type="button" role="tab" aria-selected="true" aria-controls="panel-formatted" data-tab="formatted">Formatted JSON</button>
+            <button class="json-tab" id="tab-raw" type="button" role="tab" aria-selected="false" aria-controls="panel-raw" data-tab="raw" tabindex="-1">Raw JSON</button>
+          </div>
+
+          <div class="json-panel" id="panel-formatted" role="tabpanel" aria-labelledby="tab-formatted" data-panel="formatted">
+            <div class="json-toolbar">
+              <span class="json-meta">pretty-printed · 2-space indent</span>
+              <button class="copy-btn" type="button" data-copy="formatted" aria-label="Copy formatted JSON">Copy</button>
+            </div>
+            <pre class="json-code" id="json-formatted" tabindex="0"></pre>
+          </div>
+
+          <div class="json-panel" id="panel-raw" role="tabpanel" aria-labelledby="tab-raw" data-panel="raw" hidden>
+            <div class="json-toolbar">
+              <span class="json-meta">minified · single line</span>
+              <button class="copy-btn" type="button" data-copy="raw" aria-label="Copy raw JSON">Copy</button>
+            </div>
+            <pre class="json-code" id="json-raw" tabindex="0"></pre>
+          </div>
+        </div>
+      </section>
+
+      <noscript>
+        <div class="status">SKYCRED needs JavaScript to fetch live weather.</div>
+      </noscript>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>Powered by <a href="https://www.weatherapi.com/" target="_blank" rel="noopener noreferrer">WeatherAPI.com</a> · Not a real credit score, just vibes.</p>
+  </footer>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* ------------------------------------------------------------------
+         Configuration
+         ------------------------------------------------------------------ */
+
+      // Public browser-side key for the zero-build static build. Keep it in sync
+      // with the local .env file when rotating the key.
+      const WEATHER_API_KEY = "2a4e6514b1a448ec94c85723262012";
+      const API_ENDPOINT = "https://api.weatherapi.com/v1/current.json";
+      const NETWORK_ERROR_MESSAGE = "Network error — could not reach the weather service.";
+      const COPY_RESET_MS = 1200;
+      const POPULAR_CITIES = [
+        "Mumbai",
+        "Delhi",
+        "Bengaluru",
+        "Hyderabad",
+        "Chennai",
+        "Kolkata",
+        "Pune",
+        "Ahmedabad",
+        "New York",
+        "London"
+      ];
+
+      /* ------------------------------------------------------------------
+         Weather mood: eight ordered rules, first match wins.
+         Uses only temperature, humidity and wind — never condition text.
+         ------------------------------------------------------------------ */
+
+      function getMood(tempC, humidity, windKph) {
+        if (tempC >= 36) {
+          return {
+            emoji: "🔥",
+            label: "Scorching Mode",
+            advice: "Blazing hot — hydrate and stay indoors."
+          };
+        }
+        if (tempC <= 8) {
+          return {
+            emoji: "🥶",
+            label: "Freeze Frame",
+            advice: "Bone-chilling cold — bundle up tight."
+          };
+        }
+        if (tempC >= 20 && tempC <= 28 && humidity < 60 && windKph < 15) {
+          return {
+            emoji: "😎",
+            label: "Blissful & Breezy",
+            advice: "Textbook perfect weather — go outside."
+          };
+        }
+        if (humidity >= 80) {
+          return {
+            emoji: "💦",
+            label: "Sticky Situation",
+            advice: "Heavy, humid air — expect some sweat."
+          };
+        }
+        if (windKph >= 30) {
+          return {
+            emoji: "🌪️",
+            label: "Wild & Windy",
+            advice: "Strong gusts — hold onto your hat."
+          };
+        }
+        if (tempC > 28) {
+          return {
+            emoji: "☀️",
+            label: "Warm & Sunny",
+            advice: "Pleasant warmth, light layers work."
+          };
+        }
+        if (tempC < 20) {
+          return {
+            emoji: "🧥",
+            label: "Cool & Crisp",
+            advice: "A light jacket will serve you well."
+          };
+        }
+        return {
+          emoji: "🙂",
+          label: "Mild Mood",
+          advice: "Nothing extreme — a balanced day ahead."
+        };
+      }
+
+      window.getMood = getMood;
+
+      /* ------------------------------------------------------------------
+         Element references + state
+         ------------------------------------------------------------------ */
+
+      const els = {
+        searchForm: document.getElementById("search-form"),
+        cityInput: document.getElementById("city-input"),
+        chips: document.getElementById("city-chips"),
+        status: document.getElementById("status"),
+        statusText: document.getElementById("status-text"),
+        weatherCard: document.getElementById("weather-card"),
+        jsonSection: document.getElementById("json-section"),
+        cardCity: document.getElementById("card-city"),
+        cardRegion: document.getElementById("card-region"),
+        cardTime: document.getElementById("card-time"),
+        conditionIcon: document.getElementById("condition-icon"),
+        tempValue: document.getElementById("temp-value"),
+        conditionText: document.getElementById("condition-text"),
+        feelsLike: document.getElementById("feels-like"),
+        moodEmoji: document.getElementById("mood-emoji"),
+        moodLabel: document.getElementById("mood-label"),
+        moodAdvice: document.getElementById("mood-advice"),
+        humidityValue: document.getElementById("humidity-value"),
+        windValue: document.getElementById("wind-value"),
+        uvValue: document.getElementById("uv-value"),
+        jsonFormatted: document.getElementById("json-formatted"),
+        jsonRaw: document.getElementById("json-raw")
+      };
+
+      const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
+      const panels = Array.from(document.querySelectorAll('[role="tabpanel"]'));
+      const copyButtons = Array.from(document.querySelectorAll(".copy-btn"));
+      const copyTimers = new WeakMap();
+
+      let chipButtons = [];
+      let selectedTab = "formatted";
+      let currentJson = { formatted: "", raw: "" };
+
+      /* ------------------------------------------------------------------
+         Small formatters
+         ------------------------------------------------------------------ */
+
+      function roundWhole(value) {
+        const number = Number(value);
+        if (!Number.isFinite(number)) return "—";
+        const rounded = Math.round(number);
+        return String(Object.is(rounded, -0) ? 0 : rounded);
+      }
+
+      function rawValue(value) {
+        if (value === null || value === undefined || value === "") return "—";
+        return String(value);
+      }
+
+      function escapeHtml(value) {
+        return value
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;");
+      }
+
+      function highlightJson(json) {
+        const escaped = escapeHtml(json);
+        return escaped.replace(
+          /("(?:\\u[a-fA-F0-9]{4}|\\[^u]|[^\\"])*")(\s*:)?|\b(?:true|false)\b|\bnull\b|-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?/g,
+          function (match, quoted, colon) {
+            if (quoted !== undefined) {
+              if (colon) {
+                return '<span class="json-key">' + quoted + "</span>" + colon;
+              }
+              return '<span class="json-string">' + quoted + "</span>";
+            }
+            if (match === "true" || match === "false") {
+              return '<span class="json-boolean">' + match + "</span>";
+            }
+            if (match === "null") {
+              return '<span class="json-null">' + match + "</span>";
+            }
+            return '<span class="json-number">' + match + "</span>";
+          }
+        );
+      }
+
+      function prefersReducedMotion() {
+        return Boolean(
+          window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches
+        );
+      }
+
+      /* ------------------------------------------------------------------
+         City chips
+         ------------------------------------------------------------------ */
+
+      function centerChip(chip) {
+        const scroller = els.chips;
+        if (scroller.scrollWidth <= scroller.clientWidth + 1) return;
+        const target = chip.offsetLeft - (scroller.clientWidth - chip.offsetWidth) / 2;
+        if (target <= 0) return;
+        if (typeof scroller.scrollTo === "function") {
+          scroller.scrollTo({
+            left: target,
+            behavior: prefersReducedMotion() ? "auto" : "smooth"
+          });
+        } else {
+          scroller.scrollLeft = target;
+        }
+      }
+
+      function setActiveChip(city) {
+        const nextCity = city || null;
+        chipButtons.forEach(function (chip) {
+          const isActive = nextCity !== null && chip.dataset.city === nextCity;
+          chip.classList.toggle("is-active", isActive);
+          chip.setAttribute("aria-pressed", String(isActive));
+          if (isActive) centerChip(chip);
+        });
+      }
+
+      function renderChips() {
+        const fragment = document.createDocumentFragment();
+        POPULAR_CITIES.forEach(function (city) {
+          const chip = document.createElement("button");
+          chip.type = "button";
+          chip.className = "chip";
+          chip.dataset.city = city;
+          chip.setAttribute("aria-pressed", "false");
+          chip.textContent = city;
+          chip.addEventListener("click", function () {
+            handleChipClick(city);
+          });
+          fragment.appendChild(chip);
+        });
+        els.chips.replaceChildren(fragment);
+        chipButtons = Array.from(els.chips.querySelectorAll(".chip"));
+      }
+
+      function handleChipClick(city) {
+        els.cityInput.value = city;
+        setActiveChip(city);
+        fetchWeather(city);
+      }
+
+      /* ------------------------------------------------------------------
+         UI states: loading, success, API error, network error
+         ------------------------------------------------------------------ */
+
+      function hideWeather() {
+        els.weatherCard.hidden = true;
+        els.jsonSection.hidden = true;
+        els.weatherCard.classList.remove("is-entering");
+      }
+
+      function resetCopyButtons() {
+        copyButtons.forEach(function (button) {
+          const timer = copyTimers.get(button);
+          if (timer) clearTimeout(timer);
+          copyTimers.delete(button);
+          button.textContent = "Copy";
+          button.classList.remove("is-copied");
+        });
+      }
+
+      function showLoading(city) {
+        hideWeather();
+        els.status.hidden = false;
+        els.status.classList.remove("is-error");
+        els.status.classList.add("is-loading");
+        els.statusText.textContent = "Fetching weather for " + city + "…";
+      }
+
+      function showError(message) {
+        hideWeather();
+        els.status.hidden = false;
+        els.status.classList.remove("is-loading");
+        els.status.classList.add("is-error");
+        els.statusText.textContent = message;
+      }
+
+      function replayCardAnimation() {
+        els.weatherCard.classList.remove("is-entering");
+        void els.weatherCard.offsetWidth;
+        els.weatherCard.classList.add("is-entering");
+      }
+
+      function renderWeather(data) {
+        const location = data.location || {};
+        const current = data.current || {};
+        const condition = current.condition || {};
+
+        const cityName = location.name ? String(location.name) : "—";
+        const regionText = [location.region, location.country]
+          .map(function (part) {
+            return part === null || part === undefined ? "" : String(part).trim();
+          })
+          .filter(Boolean)
+          .join(", ");
+        const localTime = typeof location.localtime === "string"
+          ? location.localtime.slice(0, 16)
+          : "";
+
+        els.cardCity.textContent = cityName;
+        els.cardRegion.textContent = regionText;
+        els.cardRegion.hidden = regionText.length === 0;
+        els.cardTime.textContent = localTime ? "Local time: " + localTime : "Local time: —";
+
+        const conditionText = condition.text ? String(condition.text).trim() : "—";
+        els.conditionText.textContent = conditionText;
+
+        const iconPath = typeof condition.icon === "string" ? condition.icon.trim() : "";
+        const iconUrl = iconPath
+          ? (iconPath.indexOf("//") === 0 ? "https:" + iconPath : iconPath)
+          : "";
+        if (iconUrl) {
+          els.conditionIcon.hidden = false;
+          els.conditionIcon.alt = conditionText === "—" ? "Weather condition" : conditionText;
+          els.conditionIcon.src = iconUrl;
+        } else {
+          els.conditionIcon.hidden = true;
+          els.conditionIcon.removeAttribute("src");
+          els.conditionIcon.alt = "";
+        }
+
+        els.tempValue.textContent = roundWhole(current.temp_c);
+        const feelsRounded = roundWhole(current.feelslike_c);
+        els.feelsLike.textContent = feelsRounded === "—"
+          ? "Feels like —"
+          : "Feels like " + feelsRounded + "°C";
+
+        const mood = getMood(current.temp_c, current.humidity, current.wind_kph);
+        els.moodEmoji.textContent = mood.emoji;
+        els.moodLabel.textContent = mood.label;
+        els.moodAdvice.textContent = mood.advice;
+
+        els.humidityValue.textContent = rawValue(current.humidity);
+        els.windValue.textContent = rawValue(current.wind_kph);
+        els.uvValue.textContent = rawValue(current.uv);
+
+        currentJson = {
+          formatted: JSON.stringify(data, null, 2),
+          raw: JSON.stringify(data)
+        };
+        els.jsonFormatted.innerHTML = highlightJson(currentJson.formatted);
+        els.jsonRaw.innerHTML = highlightJson(currentJson.raw);
+        resetCopyButtons();
+        selectTab("formatted", false);
+
+        els.status.hidden = true;
+        els.status.classList.remove("is-loading", "is-error");
+        els.statusText.textContent = "";
+        els.weatherCard.hidden = false;
+        els.jsonSection.hidden = false;
+        replayCardAnimation();
+      }
+
+      /* ------------------------------------------------------------------
+         API call
+         ------------------------------------------------------------------ */
+
+      async function fetchWeather(city) {
+        const query = String(city === null || city === undefined ? "" : city).trim();
+        if (!query) return;
+
+        resetCopyButtons();
+        showLoading(query);
+
+        const requestUrl = API_ENDPOINT
+          + "?key=" + WEATHER_API_KEY
+          + "&q=" + encodeURIComponent(query);
+
+        try {
+          const response = await fetch(requestUrl, { cache: "no-store" });
+
+          let data;
+          try {
+            data = await response.json();
+          } catch (parseError) {
+            // A non-JSON response (for example a CDN error page) is treated as
+            // a network failure, matching the original app's behaviour.
+            showError(NETWORK_ERROR_MESSAGE);
+            return;
+          }
+
+          if (!response.ok || (data && data.error)) {
+            const apiMessage = data && data.error && typeof data.error.message === "string"
+              ? data.error.message
+              : "";
+            showError(apiMessage || "Weather service returned an error (HTTP " + response.status + ").");
+            return;
+          }
+
+          renderWeather(data || {});
+        } catch (networkError) {
+          showError(NETWORK_ERROR_MESSAGE);
+        }
+      }
+
+      /* ------------------------------------------------------------------
+         Search behaviour
+         ------------------------------------------------------------------ */
+
+      function handleSearchSubmit(event) {
+        event.preventDefault();
+        const query = els.cityInput.value.trim();
+        if (!query) return;
+        setActiveChip(null);
+        fetchWeather(query);
+      }
+
+      /* ------------------------------------------------------------------
+         JSON tabs + copy
+         ------------------------------------------------------------------ */
+
+      function selectTab(name, moveFocus) {
+        selectedTab = name === "raw" ? "raw" : "formatted";
+        tabs.forEach(function (tab) {
+          const isSelected = tab.dataset.tab === selectedTab;
+          tab.setAttribute("aria-selected", String(isSelected));
+          tab.tabIndex = isSelected ? 0 : -1;
+          if (isSelected && moveFocus) tab.focus();
+        });
+        panels.forEach(function (panel) {
+          panel.hidden = panel.dataset.panel !== selectedTab;
+        });
+      }
+
+      function bindTabEvents() {
+        tabs.forEach(function (tab, index) {
+          tab.addEventListener("click", function () {
+            selectTab(tab.dataset.tab, false);
+          });
+          tab.addEventListener("keydown", function (event) {
+            let nextIndex = null;
+            if (event.key === "ArrowRight") nextIndex = (index + 1) % tabs.length;
+            else if (event.key === "ArrowLeft") nextIndex = (index - 1 + tabs.length) % tabs.length;
+            else if (event.key === "Home") nextIndex = 0;
+            else if (event.key === "End") nextIndex = tabs.length - 1;
+            if (nextIndex === null) return;
+            event.preventDefault();
+            selectTab(tabs[nextIndex].dataset.tab, true);
+          });
+        });
+      }
+
+      async function writeClipboard(text) {
+        if (
+          navigator.clipboard &&
+          typeof navigator.clipboard.writeText === "function" &&
+          window.isSecureContext
+        ) {
+          try {
+            await navigator.clipboard.writeText(text);
+            return true;
+          } catch (clipboardError) {
+            // Fall through to the legacy copy path.
+          }
+        }
+
+        let textarea;
+        try {
+          textarea = document.createElement("textarea");
+          textarea.value = text;
+          textarea.setAttribute("readonly", "");
+          textarea.setAttribute("aria-hidden", "true");
+          textarea.style.position = "fixed";
+          textarea.style.top = "0";
+          textarea.style.left = "-9999px";
+          textarea.style.opacity = "0";
+          document.body.appendChild(textarea);
+          textarea.focus();
+          textarea.select();
+          textarea.setSelectionRange(0, textarea.value.length);
+          return document.execCommand("copy");
+        } catch (fallbackError) {
+          return false;
+        } finally {
+          if (textarea && textarea.parentNode) textarea.parentNode.removeChild(textarea);
+        }
+      }
+
+      function bindCopyButtons() {
+        copyButtons.forEach(function (button) {
+          button.addEventListener("click", function () {
+            const kind = button.dataset.copy === "raw" ? "raw" : "formatted";
+            const text = currentJson[kind];
+            if (!text) return;
+
+            // Feedback is optimistic and immediate so the button always confirms
+            // the tap; the actual copy attempt still starts inside the gesture.
+            const existingTimer = copyTimers.get(button);
+            if (existingTimer) clearTimeout(existingTimer);
+
+            button.textContent = "Copied!";
+            button.classList.add("is-copied");
+
+            const timer = setTimeout(function () {
+              button.textContent = "Copy";
+              button.classList.remove("is-copied");
+              copyTimers.delete(button);
+            }, COPY_RESET_MS);
+            copyTimers.set(button, timer);
+
+            void writeClipboard(text);
+          });
+        });
+      }
+
+      /* ------------------------------------------------------------------
+         Init
+         ------------------------------------------------------------------ */
+
+      function init() {
+        renderChips();
+        els.searchForm.addEventListener("submit", handleSearchSubmit);
+        els.conditionIcon.addEventListener("error", function () {
+          els.conditionIcon.hidden = true;
+        });
+        bindTabEvents();
+        bindCopyButtons();
+
+        setActiveChip("Mumbai");
+        fetchWeather("Mumbai");
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>
