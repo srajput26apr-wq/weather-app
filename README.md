@@ -35,7 +35,7 @@ Because the card rounds `temp_c` while the mood rules use the raw value, a card 
 
 ## Tech
 
-- `index.html` — markup, inline styles reference, and all app logic (including the API key and `getMood`) in one inline script.
+- `index.html` — markup, stylesheet link, and all app logic (including the API key and `getMood`) in one inline script.
 - `styles.css` — self-hosted Manrope and JetBrains Mono fonts, dark gold/violet design system, responsive card, JSON explorer.
 - `assets/` — favicon and the two Latin WOFF2 font subsets.
 - `vercel.json` — clean URLs and a few low-risk security headers.
